@@ -49,7 +49,7 @@ public class Main extends Application {
     private void showProblem(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR, message);
         alert.setTitle("Parqueadero El Cacique");
-        alert.setHeaderText("¡Ay hombe, algo salió mal!");
+        alert.setHeaderText("¡Eche, qué vaina! Algo salió mal");
         alert.show();
     }
 

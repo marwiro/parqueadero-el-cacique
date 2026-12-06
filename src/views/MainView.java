@@ -31,13 +31,16 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import javafx.util.StringConverter;
 import services.IParkingService;
 import utils.DateUtils;
 import utils.Money;
+import utils.Phrases;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -97,7 +100,7 @@ public class MainView extends BorderPane {
         wireEvents();
         startClock();
         refresh();
-        setStatus("¡Ay hombe, bienvenido al parqueadero del Cacique!");
+        setStatus(Phrases.welcome());
         showStartupWarning();
     }
 
@@ -189,7 +192,8 @@ public class MainView extends BorderPane {
         buildTable();
         VBox tableCard = card("VEHÍCULOS ADENTRO", table);
         VBox.setVgrow(table, Priority.ALWAYS);
-        table.setPrefHeight(220);
+        table.setMinHeight(300);
+        table.setPrefHeight(300);
 
         // DETALLE DE LA CUENTA
         billArea.setEditable(false);
@@ -227,7 +231,7 @@ public class MainView extends BorderPane {
         entryColumn.setPrefWidth(140);
         table.getColumns().addAll(List.of(idColumn, plateColumn, typeColumn, electricColumn, entryColumn));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        table.setPlaceholder(new Label("Ningún vehículo adentro. ¡Ay hombe, qué soledad!"));
+        table.setPlaceholder(new Label(Phrases.emptyTable()));
         table.getSelectionModel().selectedItemProperty().addListener((observable, oldTicket, newTicket) -> {
             if (newTicket != null) {
                 exitPlate.setText(newTicket.getVehicle().getPlate());
@@ -246,6 +250,29 @@ public class MainView extends BorderPane {
 
     // EVENTOS DE LOS CONTROLES
     private void wireEvents() {
+        // ENTER EJECUTA LA ACCION
+        entryPlate.setOnAction(event -> attempt(this::doEntry));
+        exitPlate.setOnAction(event -> attempt(this::doExit));
+        kwhField.setOnAction(event -> attempt(this::doExit));
+        closingDate.getEditor().setOnAction(event -> attempt(this::doClosing));
+
+        // FECHA DEL CIERRE COMO dd/MM/aaaa
+        closingDate.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(LocalDate date) {
+                return date == null ? "" : date.format(DateUtils.DATE);
+            }
+
+            @Override
+            public LocalDate fromString(String text) {
+                try {
+                    return text == null || text.isBlank() ? null : LocalDate.parse(text.strip(), DateUtils.DATE);
+                } catch (DateTimeParseException e) {
+                    return null;
+                }
+            }
+        });
+
         useComputerTime.selectedProperty().addListener((observable, oldValue, selected) -> manualTime.setDisable(selected));
         typeBox.valueProperty().addListener((observable, oldType, newType) -> {
             boolean pickup = newType == VehicleType.PICKUP;
@@ -280,7 +307,7 @@ public class MainView extends BorderPane {
         entryPlate.clear();
         electricBox.setSelected(false);
         refresh();
-        setStatus("¡Ay hombe, bienvenido! Recibo " + ticket.getId() + " para " + ticket.getVehicle().getPlate() + ".");
+        setStatus(Phrases.entry(ticket.getVehicle().getPlate(), ticket.getId()));
     }
 
     // ACCION: VER CUENTA
@@ -297,7 +324,7 @@ public class MainView extends BorderPane {
         exitPlate.clear();
         kwhField.clear();
         refresh();
-        setStatus("Cobrados " + Money.format(bill.total()) + " a " + bill.plate() + ". ¡Gracias, vuelva pronto, amigo!");
+        setStatus(Phrases.exit(bill.plate(), Money.format(bill.total())));
     }
 
     // ACCION: ANULAR REGISTRO
@@ -312,13 +339,13 @@ public class MainView extends BorderPane {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Se libera el puesto y no se cobra nada. ¿Anular el registro de "
                 + found.get().getVehicle().getPlate() + "?", ButtonType.YES, ButtonType.NO);
         confirm.setTitle("Parqueadero El Cacique");
-        confirm.setHeaderText("¿Seguro, mi hermano?");
+        confirm.setHeaderText("¿Seguro, mi cuadro?");
         style(confirm);
         if (confirm.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
             service.cancelEntry(plate, readTime());
             exitPlate.clear();
             refresh();
-            setStatus("Registro anulado. El puesto quedó libre y no se cobró nada.");
+            setStatus(Phrases.cancel());
         }
     }
 
@@ -327,7 +354,7 @@ public class MainView extends BorderPane {
         ClosingReport report = service.generateClosing(closingDate.getValue());
         Alert alert = new Alert(Alert.AlertType.INFORMATION, String.join("\n", report.lines()) + "\n\nGuardado en:\n" + report.file());
         alert.setTitle("Parqueadero El Cacique");
-        alert.setHeaderText("Cierre de caja listo");
+        alert.setHeaderText("¡Ajá! Cierre de caja listo");
         style(alert);
         alert.showAndWait();
         setStatus("Cierre de caja guardado en " + report.file().getFileName() + ".");
@@ -429,7 +456,7 @@ public class MainView extends BorderPane {
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING, message);
         alert.setTitle("Parqueadero El Cacique");
-        alert.setHeaderText("¡Ay hombe, ojo con eso!");
+        alert.setHeaderText(Phrases.errorTitle());
         style(alert);
         alert.showAndWait();
         setStatus(message);
