@@ -78,6 +78,7 @@ public class MainView extends BorderPane {
     private final ServiceProvider provider;
     private final DashboardView dashboard;
     private boolean demoMode;
+    private boolean spinEnabled = true;
     private final Label demoBanner = new Label("MODO DEMO · DATOS DE EJEMPLO");
     private final String[] carSlots = new String[IParkingService.CAR_SPOTS];
     private final String[] motorcycleSlots = new String[IParkingService.MOTORCYCLE_SPOTS];
@@ -444,6 +445,31 @@ public class MainView extends BorderPane {
         refresh();
         showBill(bill, "COBRADO · RECIBO " + bill.ticketId());
         setStatus(Phrases.exit(bill.plate(), Money.format(bill.total())));
+        offerSpin(bill);
+    }
+
+    // NOTIFICACION: POSIBLE DESCUENTO PARA EL CLIENTE
+    private void offerSpin(Bill bill) {
+        if (!spinEnabled) {
+            return;
+        }
+        ButtonType yes = new ButtonType("🎡 ¡Quiero girar!", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+        ButtonType no = new ButtonType("Ahora no", javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE);
+        Alert offer = new Alert(Alert.AlertType.NONE, "🎁 " + bill.plate() + " acaba de pagar " + Money.format(bill.total())
+                + ".\n\n🔥 ¡Posible descuento para el cliente!\n⚡ Tienes 1 giro GRATIS en la ruleta de descuentos.\n"
+                + "⭐ Premios de hasta 50% OFF y parqueo GRATIS.\n\n¿Quieres intentar tu suerte?", yes, no);
+        offer.setTitle("Parqueadero del Cacique de Temu");
+        offer.setHeaderText("🔔 ¡Tienes una oferta especial!");
+        style(offer);
+        if (offer.showAndWait().orElse(no) == yes) {
+            WheelDialog.show(getScene().getWindow(), getClass().getResource("/views/parking.css").toExternalForm());
+            setStatus("¡Gracias por parquear con nosotros! Sigue intentando en tu próxima visita.");
+        }
+    }
+
+    // PERMITIR O NO LA RULETA (PARA PRUEBAS)
+    public void setSpinEnabled(boolean spinEnabled) {
+        this.spinEnabled = spinEnabled;
     }
 
     // ACCION: ANULAR REGISTRO
