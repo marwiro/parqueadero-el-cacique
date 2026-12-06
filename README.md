@@ -1,6 +1,6 @@
 # Parqueadero El Cacique
 
-Parcial final de Programación II, Universidad Popular del Cesar. Aplicación de escritorio en JavaFX (Java 21) para administrar un parqueadero con temática de Diomedes Díaz, "El Cacique de La Junta". Los puestos se dibujan como discos de vinilo.
+Parcial final de Programación II, Universidad Popular del Cesar. Aplicación de escritorio en JavaFX (Java 21) para administrar un parqueadero. Los puestos se dibujan como discos de vinilo.
 
 ## Cómo ejecutarlo
 

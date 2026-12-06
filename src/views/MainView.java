@@ -108,7 +108,7 @@ public class MainView extends BorderPane {
     private HBox buildHeader() {
         Label title = new Label("PARQUEADERO EL CACIQUE");
         title.getStyleClass().add("title");
-        Label subtitle = new Label("El Cacique de La Junta · Valledupar · Aquí todo carro tiene su canción");
+        Label subtitle = new Label("Valledupar · Aquí todo carro tiene su puesto");
         subtitle.getStyleClass().add("subtitle");
         VBox texts = new VBox(2, title, subtitle);
         texts.setAlignment(Pos.CENTER_LEFT);

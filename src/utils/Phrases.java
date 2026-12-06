@@ -11,7 +11,7 @@ public final class Phrases {
     private static final String[] WELCOME = {
             "¡Ajá, mi cuadro! Bienvenido al parqueadero del Cacique.",
             "¡Qué más, pues! Aquí el Cacique le cuida el carro.",
-            "Bienvenido a La Junta del parqueo. ¡Todo bacano por aquí!"};
+            "Bienvenido al parqueo del Cacique. ¡Todo bacano por aquí!"};
 
     // FRASES DE ENTRADA: %s PLACA, %s RECIBO
     private static final String[] ENTRY = {
