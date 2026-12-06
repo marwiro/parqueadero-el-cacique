@@ -1,6 +1,6 @@
 # Parqueadero del Cacique de Temu
 
-Parcial final de Programación II, Universidad Popular del Cesar. Aplicación de escritorio en JavaFX (Java 21) para administrar un parqueadero. Los puestos se dibujan como discos y la pantalla imita una tienda en línea en naranja y blanco. Es una parodia hecha para el curso, sin relación con ninguna marca.
+Parcial final de Programación II, Universidad Popular del Cesar. Aplicación de escritorio en JavaFX (Java 21) para administrar un parqueadero. Los puestos se muestran como tarjetas de producto ("Disponible" y "Agotado") y la pantalla imita una tienda en línea en naranja y blanco. Es una parodia hecha para el curso, sin relación con ninguna marca.
 
 ## Cómo ejecutarlo
 
@@ -18,8 +18,8 @@ Para correr las pruebas:
 
 ## Cómo se usa
 
-- **Entrada:** toque un disco naranja (libre) o llene el formulario y pulse Enter.
-- **Salida:** toque un disco oscuro con placa (ocupado) o una fila de la tabla. La cuenta aparece sola; luego pulse "Cobrar y dar salida".
+- **Entrada:** toque una tarjeta "Disponible" o llene el formulario y pulse Enter.
+- **Salida:** toque una tarjeta "Agotado" (ocupada), una fila de la tabla o use el buscador de placa del encabezado. La cuenta aparece sola; luego pulse "Cobrar y dar salida".
 - **Hora:** por defecto usa la del computador; se puede quitar la marca para escribirla a mano.
 - **Resumen de ganancias:** segunda pestaña con totales y cuatro gráficas.
 - **Ejemplo de 10 meses:** el botón "Ver ejemplo de 10 meses" crea datos al azar en `datos-demo/` sin tocar los datos reales.

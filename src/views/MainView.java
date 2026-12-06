@@ -60,7 +60,7 @@ public class MainView extends BorderPane {
     }
 
     // TEXTO GUIA DE LA CUENTA
-    private static final String BILL_HINT = "Toque un disco oscuro del mapa o una fila de la tabla.\nLa cuenta aparece aquí sola.";
+    private static final String BILL_HINT = "Toque un puesto AGOTADO del mapa o una fila de la tabla.\nLa cuenta aparece aquí sola.";
 
     // SERVICIO Y PUESTOS
     private IParkingService service;
@@ -74,7 +74,10 @@ public class MainView extends BorderPane {
 
     // CONTROLES DE LA HORA
     private final Label clockLabel = new Label();
-    private final CheckBox useComputerTime = new CheckBox("Usar la hora del computador");
+    private final Label countdownLabel = new Label();
+    private final TextField searchField = new TextField();
+    private final Label cartCount = new Label("0");
+    private final CheckBox useComputerTime = new CheckBox("Hora del computador");
     private final TextField manualTime = new TextField();
 
     // CONTROLES DE ENTRADA
@@ -97,8 +100,8 @@ public class MainView extends BorderPane {
     private final Label freeCarsValue = new Label();
     private final Label freeMotorcyclesValue = new Label();
     private final Label collectedValue = new Label();
-    private final FlowPane carDiscs = new FlowPane(8, 8);
-    private final FlowPane motorcycleDiscs = new FlowPane(8, 8);
+    private final FlowPane carCards = new FlowPane(8, 8);
+    private final FlowPane motorcycleCards = new FlowPane(8, 8);
     private final TableView<Ticket> table = new TableView<>();
     private final Label statusLabel = new Label();
 
@@ -127,16 +130,18 @@ public class MainView extends BorderPane {
 
     // ENCABEZADO CON LOGO, RELOJ Y CIERRE
     private VBox buildHeader() {
-        // FRANJA DE OFERTAS NARANJA
-        Label promo = new Label("★ ¡Los primeros 10 minutos son GRATIS!  ·  50% de descuento para eléctricos  ·  Pago único, sin sorpresas ★");
+        // FRANJA DE OFERTAS CON CUENTA REGRESIVA
+        Label promo = new Label("★ ENVÍO GRATIS · Primeros 10 minutos GRATIS · 50% menos para eléctricos ★");
         promo.getStyleClass().add("promo-text");
-        HBox promoStrip = new HBox(promo);
+        countdownLabel.getStyleClass().add("countdown");
+        HBox promoStrip = new HBox(16, promo, countdownLabel);
         promoStrip.setAlignment(Pos.CENTER);
         promoStrip.getStyleClass().add("promo-strip");
 
+        // TITULO Y CALIFICACION DE LA TIENDA
         Label title = new Label("Parqueadero del Cacique de Temu");
         title.getStyleClass().add("title");
-        Label subtitle = new Label("Valledupar · Parqueo barato, bonito y sin vueltas");
+        Label subtitle = new Label("★★★★★ 4,9 · Valledupar · Parqueo barato, bonito y sin vueltas");
         subtitle.getStyleClass().add("subtitle");
         demoBanner.getStyleClass().add("demo-banner");
         demoBanner.setVisible(false);
@@ -144,8 +149,28 @@ public class MainView extends BorderPane {
         VBox texts = new VBox(2, title, subtitle, demoBanner);
         texts.setAlignment(Pos.CENTER_LEFT);
 
+        // BUSCADOR DE PLACA Y CARRITO
+        searchField.setPromptText("Buscar placa en el parqueadero...");
+        searchField.getStyleClass().add("search-field");
+        searchField.setPrefWidth(230);
+        searchField.setOnAction(event -> attempt(this::doSearch));
+        Button searchButton = new Button("Buscar");
+        searchButton.getStyleClass().add("search-button");
+        searchButton.setOnAction(event -> attempt(this::doSearch));
+        HBox searchBox = new HBox(searchField, searchButton);
+        searchBox.setAlignment(Pos.CENTER);
+        searchBox.getStyleClass().add("search-box");
+        cartCount.getStyleClass().add("cart-badge");
+        Label cartLabel = new Label("Carrito");
+        cartLabel.getStyleClass().add("cart-text");
+        HBox cart = new HBox(6, cartLabel, cartCount);
+        cart.setAlignment(Pos.CENTER);
+        Tooltip.install(cart, new Tooltip("Vehículos que están adentro ahora"));
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
+        Region spacerTwo = new Region();
+        HBox.setHgrow(spacerTwo, Priority.ALWAYS);
         clockLabel.getStyleClass().add("clock");
 
         // HORA DEL COMPUTADOR O MANUAL
@@ -159,10 +184,21 @@ public class MainView extends BorderPane {
         VBox clockBox = new VBox(4, clockLabel, timeRow);
         clockBox.setAlignment(Pos.CENTER_RIGHT);
 
-        Button closingButton = button("Cierre de caja", "ghost-button");
+        Button closingButton = button("Cierre de caja", "white-button");
         closingButton.setOnAction(event -> attempt(this::doClosing));
 
-        HBox header = new HBox(16, new Logo(), texts, spacer, clockBox, closingButton);
+        // NADA SE CORTA EN EL ENCABEZADO
+        for (Region fixed : new Region[]{texts, cart, clockBox, closingButton, searchBox}) {
+            fixed.setMinWidth(Region.USE_PREF_SIZE);
+        }
+        title.setMinWidth(Region.USE_PREF_SIZE);
+        subtitle.setMinWidth(Region.USE_PREF_SIZE);
+        promo.setMinWidth(Region.USE_PREF_SIZE);
+        countdownLabel.setMinWidth(Region.USE_PREF_SIZE);
+        clockLabel.setMinWidth(Region.USE_PREF_SIZE);
+        cartLabel.setMinWidth(Region.USE_PREF_SIZE);
+
+        HBox header = new HBox(14, new Logo(), texts, spacer, searchBox, cart, spacerTwo, clockBox, closingButton);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(10, 24, 10, 24));
         header.getStyleClass().add("header");
@@ -180,11 +216,11 @@ public class MainView extends BorderPane {
         entryButton.setMaxWidth(Double.MAX_VALUE);
         entryButton.setOnAction(event -> attempt(this::doEntry));
         entryButton.disableProperty().bind(entryPlate.textProperty().isEmpty());
-        VBox entryCard = card("ENTRADA · LLEGÓ UN VEHÍCULO", hint("Toque un disco naranja o llene los datos."),
+        VBox entryCard = card("ENTRADA · LLEGÓ UN VEHÍCULO", hint("Toque un puesto Disponible o llene los datos."),
                 typeBox, entryPlate, electricBox, entryButton);
 
         // SALIDA
-        exitPlate.setPromptText("Toque un disco oscuro o escriba la placa");
+        exitPlate.setPromptText("Toque un puesto AGOTADO o escriba la placa");
         selectedLabel.getStyleClass().add("selected-box");
         selectedLabel.setMaxWidth(Double.MAX_VALUE);
         selectedLabel.setWrapText(true);
@@ -213,7 +249,7 @@ public class MainView extends BorderPane {
         return scroll;
     }
 
-    // ZONA CENTRAL: RESUMEN, DISCOS Y TABLA
+    // ZONA CENTRAL: RESUMEN, PUESTOS Y TABLA
     private ScrollPane buildCenter() {
         // TARJETAS DE RESUMEN
         HBox stats = new HBox(12,
@@ -222,12 +258,12 @@ public class MainView extends BorderPane {
                 statCard(freeMotorcyclesValue, "Puestos libres de motos"),
                 statCard(collectedValue, "Recaudado hoy"));
 
-        // MAPAS DE DISCOS
-        carDiscs.setPrefWrapLength(560);
-        motorcycleDiscs.setPrefWrapLength(560);
-        VBox carCard = card("CARROS Y CAMIONETAS · 40 DISCOS",
-                hint("Disco naranja = libre (toque para registrar entrada). Disco oscuro con placa = ocupado (toque para cobrar)."), carDiscs);
-        VBox motorcycleCard = card("MOTOS · 25 DISCOS", motorcycleDiscs);
+        // MAPAS DE PUESTOS
+        carCards.setPrefWrapLength(560);
+        motorcycleCards.setPrefWrapLength(560);
+        VBox carCard = card("CARROS Y CAMIONETAS · 40 PUESTOS",
+                hint("Disponible = libre (toque para registrar entrada). Agotado = ocupado (toque para ver la cuenta y cobrar)."), carCards);
+        VBox motorcycleCard = card("MOTOS · 25 PUESTOS", motorcycleCards);
 
         // TABLA DE VEHICULOS ADENTRO
         buildTable();
@@ -308,10 +344,16 @@ public class MainView extends BorderPane {
 
     // RELOJ DE LA PANTALLA
     private void startClock() {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM yyyy · HH:mm:ss", Locale.forLanguageTag("es-CO"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEE d MMM yyyy · HH:mm:ss", Locale.forLanguageTag("es-CO"));
         int[] seconds = {0};
         Timeline clock = new Timeline(new KeyFrame(Duration.ZERO, event -> {
-            clockLabel.setText(LocalDateTime.now().format(formatter));
+            LocalDateTime now = LocalDateTime.now();
+            clockLabel.setText(now.format(formatter));
+
+            // OFERTA DEL DIA TERMINA A MEDIANOCHE
+            java.time.Duration left = java.time.Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay());
+            countdownLabel.setText(String.format("Oferta del día termina en %02d:%02d:%02d",
+                    left.toHours(), left.toMinutesPart(), left.toSecondsPart()));
 
             // CUENTA VIVA CADA 10 SEGUNDOS
             seconds[0]++;
@@ -321,6 +363,18 @@ public class MainView extends BorderPane {
         }), new KeyFrame(Duration.seconds(1)));
         clock.setCycleCount(Timeline.INDEFINITE);
         clock.play();
+    }
+
+    // ACCION: BUSCAR UNA PLACA
+    private void doSearch() throws Exception {
+        String plate = searchField.getText();
+        if (service.findActive(plate).isPresent()) {
+            exitPlate.setText(utils.PlateValidator.normalize(plate));
+            searchField.clear();
+            setStatus("¡Encontrado! Revise la cuenta y pulse \"Cobrar y dar salida\".");
+        } else {
+            throw new exceptions.VehicleNotInsideException("No encontramos esa placa adentro del parqueadero.");
+        }
     }
 
     // ACCION: REGISTRAR ENTRADA
@@ -421,7 +475,7 @@ public class MainView extends BorderPane {
         return DateUtils.parseOrThrow(manualTime.getText());
     }
 
-    // REFRESCAR NUMEROS, TABLA Y DISCOS
+    // REFRESCAR NUMEROS, TABLA Y PUESTOS
     private void refresh() {
         active = service.getActiveTickets();
         assignSlots(carSlots, false);
@@ -430,6 +484,7 @@ public class MainView extends BorderPane {
 
         // NUMEROS DEL RESUMEN
         insideValue.setText(String.valueOf(active.size()));
+        cartCount.setText(String.valueOf(active.size()));
         freeCarsValue.setText(String.valueOf(service.getFreeCarSpots()));
         freeMotorcyclesValue.setText(String.valueOf(service.getFreeMotorcycleSpots()));
         collectedValue.setText(Money.format(service.getCollectedOn(LocalDate.now())));
@@ -478,14 +533,14 @@ public class MainView extends BorderPane {
             selectedLabel.setText("Esa placa no está adentro del parqueadero.");
         }
 
-        // SINCRONIZAR TABLA, DISCOS Y CUENTA
+        // SINCRONIZAR TABLA, PUESTOS Y CUENTA
         if (found) {
             table.getSelectionModel().select(ticket);
         } else {
             table.getSelectionModel().clearSelection();
         }
-        drawDiscs(carDiscs, carSlots, false);
-        drawDiscs(motorcycleDiscs, motorcycleSlots, true);
+        drawSlots(carCards, carSlots, false);
+        drawSlots(motorcycleCards, motorcycleSlots, true);
         updateBill();
     }
 
@@ -579,8 +634,8 @@ public class MainView extends BorderPane {
         }
     }
 
-    // DIBUJAR LOS DISCOS DE UN GRUPO
-    private void drawDiscs(FlowPane pane, String[] slots, boolean motorcycle) {
+    // DIBUJAR LOS PUESTOS DE UN GRUPO
+    private void drawSlots(FlowPane pane, String[] slots, boolean motorcycle) {
         Map<String, Ticket> byPlate = new HashMap<>();
         for (Ticket ticket : active) {
             byPlate.put(ticket.getVehicle().getPlate(), ticket);
@@ -590,7 +645,7 @@ public class MainView extends BorderPane {
         for (int index = 0; index < slots.length; index++) {
             String plate = slots[index];
             int number = index + 1;
-            DiscNode disc = new DiscNode(number, plate, plate != null && plate.equals(chosen));
+            SlotCard disc = new SlotCard(number, plate, plate != null && plate.equals(chosen));
             if (plate != null) {
                 Ticket ticket = byPlate.get(plate);
                 Tooltip.install(disc, new Tooltip(plate + " · " + ticket.getVehicle().getType().getLabel()
@@ -601,14 +656,14 @@ public class MainView extends BorderPane {
                 });
             } else {
                 Tooltip.install(disc, new Tooltip("Puesto " + number + " libre\nToque para registrar una entrada"));
-                disc.setOnMouseClicked(event -> chooseFreeDisc(number, motorcycle));
+                disc.setOnMouseClicked(event -> chooseFreeSlot(number, motorcycle));
             }
             pane.getChildren().add(disc);
         }
     }
 
-    // DISCO LIBRE: PREPARAR LA ENTRADA
-    private void chooseFreeDisc(int number, boolean motorcycle) {
+    // PUESTO LIBRE: PREPARAR LA ENTRADA
+    private void chooseFreeSlot(int number, boolean motorcycle) {
         if (motorcycle) {
             typeBox.setValue(VehicleType.MOTORCYCLE);
         } else if (typeBox.getValue() == VehicleType.MOTORCYCLE) {
