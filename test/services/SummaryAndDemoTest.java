@@ -49,8 +49,8 @@ class SummaryAndDemoTest {
     // DEMO DE DIEZ MESES QUE EL SERVICIO PUEDE LEER
     @Test
     void demoDataLoadsWithoutDamagedLines(@TempDir Path folder) throws Exception {
-        LocalDate lastDay = LocalDate.of(2026, 12, 4);
-        int created = new DemoDataGenerator().generate(folder, lastDay, 10, new Random(7));
+        LocalDateTime now = LocalDateTime.of(2026, 12, 5, 15, 30);
+        int created = new DemoDataGenerator().generate(folder, now, 10, new Random(7));
         assertTrue(created > 10000);
 
         IParkingService service = new ParkingServiceImpl(new TicketRepository(folder, new ErrorLogRepository(folder)),
@@ -58,7 +58,9 @@ class SummaryAndDemoTest {
         Summary summary = service.getSummary(LocalDate.of(2026, 12, 5));
         assertTrue(summary.earnedByMonth().size() >= 10);
         assertTrue(summary.totalEarned() > 0);
-        assertTrue(service.getActiveTickets().isEmpty());
+        assertFalse(service.getActiveTickets().isEmpty());
+        assertTrue(service.getFreeCarSpots() >= 0 && service.getFreeMotorcycleSpots() >= 0);
+        assertTrue(summary.todayEarned() > 0);
         assertFalse(Files.exists(folder.resolve("errores.log")));
     }
 }

@@ -39,9 +39,9 @@ public class DemoDataGenerator {
     private final FareCalculator fareCalculator = new FareCalculator();
 
     // CREAR LOS ARCHIVOS DE EJEMPLO
-    public int generate(Path folder, LocalDate lastDay, int months, Random random) throws IOException {
+    public int generate(Path folder, LocalDateTime now, int months, Random random) throws IOException {
+        LocalDate lastDay = now.toLocalDate();
         LocalDate firstDay = lastDay.minusMonths(months).plusDays(1);
-        LocalDateTime limit = lastDay.plusDays(1).atStartOfDay().minusMinutes(1);
         List<String> carPool = plates(random, 500, false);
         List<String> pickupPool = plates(random, 200, false);
         List<String> motorcyclePool = plates(random, 500, true);
@@ -64,6 +64,10 @@ public class DemoDataGenerator {
 
             // CADA LLEGADA RESPETA CUPOS Y PLACAS ADENTRO
             for (LocalDateTime entry : times) {
+                // NADIE LLEGA EN EL FUTURO
+                if (entry.isAfter(now)) {
+                    continue;
+                }
                 VehicleType type = pickType(random);
                 boolean motorcycle = type.usesMotorcycleSpot();
                 PriorityQueue<LocalDateTime> exits = motorcycle ? motorcycleExits : carExits;
@@ -84,15 +88,14 @@ public class DemoDataGenerator {
                 boolean electric = type != VehicleType.PICKUP && random.nextDouble() < (motorcycle ? 0.03 : 0.025);
                 double kwh = electric ? Math.round((5 + random.nextDouble() * 25) * 10) / 10.0 : 0.0;
                 Ticket ticket = new Ticket(String.format("T-%04d", ++number), Vehicle.create(type, plate, electric), entry);
-                LocalDateTime exit;
-                if (random.nextDouble() < 0.01) {
-                    exit = entry.plusMinutes(2 + random.nextInt(7));
+                LocalDateTime exit = entry.plusMinutes(pickStayMinutes(random, entry.getHour()));
+                LocalDateTime cancelTime = entry.plusMinutes(2 + random.nextInt(7));
+                if (random.nextDouble() < 0.01 && !cancelTime.isAfter(now)) {
+                    // REGISTRO ANULADO
+                    exit = cancelTime;
                     ticket.cancel(exit);
-                } else {
-                    exit = entry.plusMinutes(pickStayMinutes(random, entry.getHour()));
-                    if (exit.isAfter(limit)) {
-                        exit = limit;
-                    }
+                } else if (!exit.isAfter(now)) {
+                    // YA SALIO Y PAGO
                     try {
                         Bill bill = fareCalculator.calculate(ticket, exit, kwh);
                         ticket.close(exit, bill.kwh(), bill.total());
@@ -100,6 +103,7 @@ public class DemoDataGenerator {
                         throw new IllegalStateException(e.getMessage());
                     }
                 }
+                // SI SALE DESPUES DE AHORA SIGUE ADENTRO
                 exits.add(exit);
                 lastExit.put(plate, exit);
                 text.append(TicketRepository.buildLine(ticket)).append(System.lineSeparator());

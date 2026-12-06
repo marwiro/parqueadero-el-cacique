@@ -12,9 +12,8 @@ import services.IParkingService;
 import services.ParkingServiceImpl;
 import views.MainView;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Random;
 
 public class Main extends Application {
@@ -52,9 +51,8 @@ public class Main extends Application {
         if (!demo) {
             return openService(DATA_FOLDER);
         }
-        if (!Files.exists(DEMO_FOLDER.resolve("tickets.csv"))) {
-            new DemoDataGenerator().generate(DEMO_FOLDER, LocalDate.now().minusDays(1), 10, new Random());
-        }
+        // DATOS NUEVOS CADA VEZ: LLEGAN HASTA ESTE MOMENTO
+        new DemoDataGenerator().generate(DEMO_FOLDER, LocalDateTime.now(), 10, new Random());
         return openService(DEMO_FOLDER);
     }
 
