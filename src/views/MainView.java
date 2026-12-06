@@ -21,6 +21,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -66,6 +67,9 @@ public class MainView extends BorderPane {
             "⚡ 50% DE DESCUENTO en el parqueo para eléctricos",
             "🔒 PAGO ÚNICO Y SEGURO al momento de salir"};
 
+    // META DE GANANCIAS DEL DIA
+    private static final long DAILY_GOAL = 500_000;
+
     // TEXTO GUIA DE LA CUENTA
     private static final String BILL_HINT = "Toque un puesto AGOTADO del mapa o una fila de la tabla.\nLa cuenta aparece aquí sola.";
 
@@ -110,6 +114,8 @@ public class MainView extends BorderPane {
     private final Label freeCarsValue = new Label();
     private final Label freeMotorcyclesValue = new Label();
     private final Label collectedValue = new Label();
+    private final Label goalLabel = new Label();
+    private final ProgressBar goalBar = new ProgressBar(0);
     private final FlowPane carCards = new FlowPane(8, 8);
     private final FlowPane motorcycleCards = new FlowPane(8, 8);
     private final TableView<Ticket> table = new TableView<>();
@@ -280,6 +286,16 @@ public class MainView extends BorderPane {
                 statCard(freeMotorcyclesValue, "Puestos libres de motos"),
                 statCard(collectedValue, "Recaudado hoy"));
 
+        // BARRA DE PROGRESO DE LA META DEL DIA
+        goalLabel.getStyleClass().add("goal-text");
+        goalBar.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(goalBar, Priority.ALWAYS);
+        HBox goalBox = new HBox(12, goalLabel, goalBar);
+        goalBox.setAlignment(Pos.CENTER_LEFT);
+        goalBox.setPadding(new Insets(10, 14, 10, 14));
+        goalBox.getStyleClass().add("goal-box");
+        goalLabel.setMinWidth(Region.USE_PREF_SIZE);
+
         // MAPAS DE PUESTOS
         carCards.setPrefWrapLength(560);
         motorcycleCards.setPrefWrapLength(560);
@@ -293,7 +309,7 @@ public class MainView extends BorderPane {
         table.setMinHeight(240);
         table.setPrefHeight(240);
 
-        VBox center = new VBox(12, stats, carCard, motorcycleCard, tableCard);
+        VBox center = new VBox(12, goalBox, stats, carCard, motorcycleCard, tableCard);
         center.setPadding(new Insets(14, 14, 14, 2));
         ScrollPane scroll = new ScrollPane(center);
         scroll.setFitToWidth(true);
@@ -520,7 +536,11 @@ public class MainView extends BorderPane {
         cartCount.setText(String.valueOf(active.size()));
         freeCarsValue.setText(String.valueOf(service.getFreeCarSpots()));
         freeMotorcyclesValue.setText(String.valueOf(service.getFreeMotorcycleSpots()));
-        collectedValue.setText(Money.format(service.getCollectedOn(LocalDate.now())));
+        long collected = service.getCollectedOn(LocalDate.now());
+        collectedValue.setText(Money.format(collected));
+        goalBar.setProgress(Math.min(1.0, (double) collected / DAILY_GOAL));
+        goalLabel.setText(collected >= DAILY_GOAL ? "🎉 ¡Meta del día lograda! " + Money.format(DAILY_GOAL)
+                : "🎯 ¡Añade " + Money.format(DAILY_GOAL - collected) + " más para lograr la meta del día!");
         dashboard.update(service.getSummary(LocalDate.now()), demoMode);
         updateSelection();
     }
@@ -622,11 +642,10 @@ public class MainView extends BorderPane {
         }
         Label totalName = new Label("TOTAL");
         totalName.getStyleClass().add("bill-name");
-        Label totalValue = new Label(Money.format(bill.total()));
-        totalValue.getStyleClass().add("bill-total");
+        long original = bill.discount() > 0 ? bill.parkingValue() + bill.energyValue() : 0;
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox totalRow = new HBox(totalName, spacer, totalValue);
+        HBox totalRow = new HBox(totalName, spacer, new PriceTag(bill.total(), original, true));
         totalRow.setAlignment(Pos.CENTER_LEFT);
         billBox.getChildren().add(totalRow);
     }
@@ -674,11 +693,14 @@ public class MainView extends BorderPane {
             byPlate.put(ticket.getVehicle().getPlate(), ticket);
         }
         String chosen = utils.PlateValidator.normalize(exitPlate.getText());
+        int price = entities.Vehicle.create(motorcycle ? VehicleType.MOTORCYCLE : VehicleType.CAR, "AAA111", false).getFractionRate();
         pane.getChildren().clear();
         for (int index = 0; index < slots.length; index++) {
             String plate = slots[index];
             int number = index + 1;
-            SlotCard disc = new SlotCard(number, plate, plate != null && plate.equals(chosen));
+            Ticket inside = plate == null ? null : byPlate.get(plate);
+            String info = inside == null ? "" : "Entró " + inside.getEntryTime().format(DateTimeFormatter.ofPattern("HH:mm"));
+            SlotCard disc = new SlotCard(number, plate, plate != null && plate.equals(chosen), motorcycle, price, info);
             if (plate != null) {
                 Ticket ticket = byPlate.get(plate);
                 Tooltip.install(disc, new Tooltip(plate + " · " + ticket.getVehicle().getType().getLabel()

@@ -424,68 +424,15 @@
 
 
 
-.slot-card {
-    -fx-background-color: white;
-    -fx-background-radius: 10;
-    -fx-border-color: #E6E6E6;
-    -fx-border-radius: 10;
-    -fx-cursor: hand;
-}
 
-.slot-card:hover {
-    -fx-translate-y: -3;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 10, 0, 0, 4);
-}
 
-.slot-free {
-    -fx-border-color: #FFB074;
-}
 
-.slot-taken {
-    -fx-background-color: #F2F2F2;
-    -fx-border-color: #D0D0D0;
-}
 
-.slot-selected {
-    -fx-border-color: #FB7701;
-    -fx-border-width: 3;
-    -fx-effect: dropshadow(gaussian, rgba(251,119,1,0.6), 12, 0.2, 0, 0);
-}
 
-.slot-number {
-    -fx-text-fill: #999999;
-    -fx-font-size: 10px;
-}
 
-.slot-free-text {
-    -fx-text-fill: #FB7701;
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
-}
 
-.slot-plate {
-    -fx-text-fill: #222222;
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
-}
 
-.slot-badge-free {
-    -fx-background-color: #E8F7EC;
-    -fx-text-fill: #1E9E4A;
-    -fx-font-size: 9px;
-    -fx-font-weight: bold;
-    -fx-padding: 1 6 1 6;
-    -fx-background-radius: 8;
-}
 
-.slot-badge-taken {
-    -fx-background-color: #FA3E3E;
-    -fx-text-fill: white;
-    -fx-font-size: 9px;
-    -fx-font-weight: bold;
-    -fx-padding: 1 6 1 6;
-    -fx-background-radius: 8;
-}
 
 .chart-heading {
     -fx-text-fill: #222222;
@@ -596,4 +543,137 @@
     -fx-font-size: 11px;
     -fx-padding: 1 5 1 5;
     -fx-background-radius: 4;
+}
+
+.slot-card {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #E6E6E6;
+    -fx-border-radius: 8;
+    -fx-cursor: hand;
+}
+
+.slot-card:hover {
+    -fx-translate-y: -3;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 10, 0, 0, 4);
+}
+
+.slot-taken {
+    -fx-background-color: #FAFAFA;
+}
+
+.slot-selected {
+    -fx-border-color: #FB7701;
+    -fx-border-width: 3;
+    -fx-effect: dropshadow(gaussian, rgba(251,119,1,0.6), 12, 0.2, 0, 0);
+}
+
+.slot-image-free {
+    -fx-background-color: #FFF0E6;
+    -fx-background-radius: 7 7 0 0;
+}
+
+.slot-image-taken {
+    -fx-background-color: #EDEDED;
+    -fx-background-radius: 7 7 0 0;
+}
+
+.slot-number {
+    -fx-text-fill: #999999;
+    -fx-font-size: 9px;
+}
+
+.slot-icon {
+    -fx-font-family: "Segoe UI Emoji";
+    -fx-text-fill: #FB7701;
+    -fx-font-size: 24px;
+}
+
+.slot-plate {
+    -fx-text-fill: #111111;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.slot-badge-taken {
+    -fx-background-color: #E02020;
+    -fx-text-fill: white;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 5 1 5;
+    -fx-background-radius: 4;
+}
+
+.slot-proof {
+    -fx-text-fill: #666666;
+    -fx-font-size: 9.5px;
+}
+
+.slot-proof-hot {
+    -fx-text-fill: #E02020;
+    -fx-font-size: 9.5px;
+    -fx-font-weight: bold;
+}
+
+.quick-add {
+    -fx-background-color: #FB7701;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-min-width: 20;
+    -fx-min-height: 20;
+    -fx-alignment: center;
+    -fx-background-radius: 10;
+}
+
+.price-symbol {
+    -fx-text-fill: #111111;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+}
+
+.price-small {
+    -fx-font-family: "Segoe UI Black";
+    -fx-text-fill: #111111;
+    -fx-font-size: 15px;
+}
+
+.price-symbol-large {
+    -fx-text-fill: #E02020;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.price-big {
+    -fx-font-family: "Segoe UI Black";
+    -fx-text-fill: #E02020;
+    -fx-font-size: 30px;
+}
+
+.price-old {
+    -fx-fill: #888888;
+    -fx-font-size: 12px;
+}
+
+.goal-box {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #FFD27F;
+    -fx-border-radius: 12;
+}
+
+.goal-text {
+    -fx-text-fill: #663C00;
+    -fx-font-weight: bold;
+}
+
+.progress-bar > .track {
+    -fx-background-color: #F0F0F0;
+    -fx-background-radius: 6;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: linear-gradient(to right, #FFB347, #FB7701);
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
 }
