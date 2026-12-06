@@ -2,6 +2,7 @@ package services;
 
 import entities.Bill;
 import entities.ClosingReport;
+import entities.Summary;
 import entities.Ticket;
 import entities.VehicleType;
 import exceptions.ParkingException;
@@ -45,4 +46,7 @@ public interface IParkingService {
     long getCollectedOn(LocalDate date);
 
     String getStartupWarning();
+
+    // RESUMEN DE LO GANADO
+    Summary getSummary(LocalDate today);
 }

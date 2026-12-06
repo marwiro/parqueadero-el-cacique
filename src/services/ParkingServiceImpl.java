@@ -2,6 +2,7 @@ package services;
 
 import entities.Bill;
 import entities.ClosingReport;
+import entities.Summary;
 import entities.Ticket;
 import entities.Vehicle;
 import entities.VehicleType;
@@ -207,6 +208,12 @@ public class ParkingServiceImpl implements IParkingService {
     @Override
     public String getStartupWarning() {
         return ticketRepository.getWarning();
+    }
+
+    // RESUMEN DE LO GANADO
+    @Override
+    public Summary getSummary(LocalDate today) {
+        return new SummaryCalculator().calculate(ticketRepository.findAll(), today);
     }
 
     // RECIBOS CERRADOS EN UN DIA
