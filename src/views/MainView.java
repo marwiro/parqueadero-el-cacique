@@ -383,7 +383,7 @@ public class MainView extends BorderPane {
         entryPlate.clear();
         electricBox.setSelected(false);
         refresh();
-        exitPlate.setText(ticket.getVehicle().getPlate());
+        entryPlate.requestFocus();
         setStatus(Phrases.entry(ticket.getVehicle().getPlate(), ticket.getId()));
     }
 
