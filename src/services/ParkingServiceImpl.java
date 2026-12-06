@@ -187,15 +187,15 @@ public class ParkingServiceImpl implements IParkingService {
     // CUPOS LIBRES DE CARROS Y CAMIONETAS
     @Override
     public int getFreeCarSpots() {
-        return CAR_SPOTS - (int) getActiveTickets().stream()
-                .filter(ticket -> !ticket.getVehicle().getType().usesMotorcycleSpot()).count();
+        return Math.max(0, CAR_SPOTS - (int) getActiveTickets().stream()
+                .filter(ticket -> !ticket.getVehicle().getType().usesMotorcycleSpot()).count());
     }
 
     // CUPOS LIBRES DE MOTOS
     @Override
     public int getFreeMotorcycleSpots() {
-        return MOTORCYCLE_SPOTS - (int) getActiveTickets().stream()
-                .filter(ticket -> ticket.getVehicle().getType().usesMotorcycleSpot()).count();
+        return Math.max(0, MOTORCYCLE_SPOTS - (int) getActiveTickets().stream()
+                .filter(ticket -> ticket.getVehicle().getType().usesMotorcycleSpot()).count());
     }
 
     // DINERO COBRADO EN UN DIA

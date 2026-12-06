@@ -28,7 +28,8 @@ public abstract class Vehicle {
     public static Vehicle create(VehicleType type, String plate, boolean electric) {
         switch (type) {
             case PICKUP:
-                return new Pickup(plate, electric);
+                // LA CAMIONETA NUNCA ES ELECTRICA PARA EL COBRO
+                return new Pickup(plate, false);
             case MOTORCYCLE:
                 return new Motorcycle(plate, electric);
             default:

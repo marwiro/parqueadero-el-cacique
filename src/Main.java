@@ -67,7 +67,7 @@ public class Main extends Application {
         Alert alert = new Alert(Alert.AlertType.ERROR, message);
         alert.setTitle("Parqueadero del Cacique de Temu");
         alert.setHeaderText("¡Eche, qué vaina! Algo salió mal");
-        alert.show();
+        alert.showAndWait();
     }
 
     // PUNTO DE ENTRADA
