@@ -9,28 +9,28 @@ public final class Phrases {
 
     // FRASES DE BIENVENIDA
     private static final String[] WELCOME = {
-            "¡Ajá, mi cuadro! Bienvenido al parqueadero del Cacique.",
+            "¡Ajá, mi cuadro! Bienvenido, hoy hay ofertas de parqueo.",
             "¡Qué más, pues! Aquí el Cacique le cuida el carro.",
-            "Bienvenido al parqueo del Cacique. ¡Todo bacano por aquí!"};
+            "¡Oferta relámpago! Puestos libres y precios bacanos."};
 
     // FRASES DE ENTRADA: %s PLACA, %s RECIBO
     private static final String[] ENTRY = {
+            "¡Agregado al carrito! %s ya tiene puesto. Recibo %s.",
             "¡Bacano! Entró %s. Recibo %s.",
-            "¡Ajá, listo! %s ya tiene puesto. Recibo %s.",
-            "Pase, mi pelao: %s quedó anotado. Recibo %s.",
-            "¡Dale pues! %s adentro, sin vaina. Recibo %s."};
+            "¡Dale pues! %s adentro, sin vaina. Recibo %s.",
+            "¡Último puesto a ese precio! %s quedó anotado. Recibo %s."};
 
     // FRASES DE SALIDA: %s PLACA, %s VALOR
     private static final String[] EXIT = {
-            "Listo, %s pagó %s. ¡Vaya con Dios y vuelva pronto!",
+            "¡Compra exitosa! %s pagó %s. Vuelva pronto, mi pelao.",
             "¡Ajá! %s cobrado por %s. Que le vaya bacano, mi cuadro.",
-            "%s salió y dejó %s. ¡Gracias, mi pelao!",
-            "Cuentas claras: %s pagó %s. ¡Hasta la próxima!"};
+            "Cuentas claras: %s pagó %s. ¡Hasta la próxima!",
+            "Pedido entregado: %s salió y dejó %s. ¡Gracias!"};
 
     // FRASES DE ANULACION
     private static final String[] CANCEL = {
+            "Devolución gratis: registro anulado, puesto libre y cero pesos.",
             "Anulado, sin vaina. El puesto quedó libre y no se cobró nada.",
-            "Listo, se borró ese registro. Puesto libre y cero pesos.",
             "Tranquilo, mi cuadro: registro anulado y nada cobrado."};
 
     // TITULOS DE ERROR
@@ -42,8 +42,8 @@ public final class Phrases {
 
     // FRASES DE TABLA VACIA
     private static final String[] EMPTY = {
-            "Todo quietico por aquí. No hay ningún vehículo adentro.",
-            "Parqueadero solo, como plaza un lunes. ¡Que lleguen los carros!"};
+            "Carrito vacío: no hay ningún vehículo adentro.",
+            "Todo quietico por aquí. ¡Que lleguen los carros!"};
 
     // CONSTRUCTOR PRIVADO
     private Phrases() {

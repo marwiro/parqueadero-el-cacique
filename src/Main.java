@@ -7,16 +7,21 @@ import javafx.stage.Stage;
 import repositories.ClosingRepository;
 import repositories.ErrorLogRepository;
 import repositories.TicketRepository;
+import services.DemoDataGenerator;
 import services.IParkingService;
 import services.ParkingServiceImpl;
 import views.MainView;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.Random;
 
 public class Main extends Application {
 
-    // CARPETA DE DATOS
+    // CARPETAS DE DATOS REALES Y DE EJEMPLO
     private static final Path DATA_FOLDER = Path.of("datos");
+    private static final Path DEMO_FOLDER = Path.of("datos-demo");
 
     // INICIAR LA VENTANA
     @Override
@@ -26,12 +31,9 @@ public class Main extends Application {
                 Platform.runLater(() -> showProblem("Ocurrió un problema inesperado: " + error.getMessage())));
 
         try {
-            IParkingService service = new ParkingServiceImpl(
-                    new TicketRepository(DATA_FOLDER, new ErrorLogRepository(DATA_FOLDER)),
-                    new ClosingRepository(DATA_FOLDER));
-            Scene scene = new Scene(new MainView(service), 1280, 800);
+            Scene scene = new Scene(new MainView(openService(DATA_FOLDER), this::openFor), 1280, 820);
             scene.getStylesheets().add(getClass().getResource("/views/parking.css").toExternalForm());
-            stage.setTitle("Parqueadero El Cacique");
+            stage.setTitle("Parqueadero del Cacique de Temu");
             stage.setMinWidth(1100);
             stage.setMinHeight(700);
             stage.setScene(scene);
@@ -45,10 +47,27 @@ public class Main extends Application {
         }
     }
 
+    // ABRIR DATOS REALES O DE EJEMPLO
+    private IParkingService openFor(boolean demo) throws Exception {
+        if (!demo) {
+            return openService(DATA_FOLDER);
+        }
+        if (!Files.exists(DEMO_FOLDER.resolve("tickets.csv"))) {
+            new DemoDataGenerator().generate(DEMO_FOLDER, LocalDate.now().minusDays(1), 10, new Random());
+        }
+        return openService(DEMO_FOLDER);
+    }
+
+    // CREAR EL SERVICIO DE UNA CARPETA
+    private IParkingService openService(Path folder) throws ParkingException {
+        return new ParkingServiceImpl(new TicketRepository(folder, new ErrorLogRepository(folder)),
+                new ClosingRepository(folder));
+    }
+
     // VENTANA DE PROBLEMA GENERAL
     private void showProblem(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR, message);
-        alert.setTitle("Parqueadero El Cacique");
+        alert.setTitle("Parqueadero del Cacique de Temu");
         alert.setHeaderText("¡Eche, qué vaina! Algo salió mal");
         alert.show();
     }

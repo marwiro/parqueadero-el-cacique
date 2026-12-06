@@ -6,64 +6,58 @@ import javafx.animation.RotateTransition;
 import javafx.scene.Group;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Stop;
+import javafx.scene.shape.Arc;
+import javafx.scene.shape.ArcType;
 import javafx.scene.shape.Circle;
-import javafx.scene.shape.Ellipse;
-import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 
 public class Logo extends Pane {
 
-    // CONSTRUCTOR: VINILO GIRANDO CON SOMBRERO
+    // CONSTRUCTOR: BOLSA DE COMPRAS CON DISCO
     public Logo() {
-        setMinSize(96, 96);
-        setPrefSize(96, 96);
-        setMaxSize(96, 96);
+        setMinSize(60, 60);
+        setPrefSize(60, 60);
+        setMaxSize(60, 60);
 
-        // VINILO QUE GIRA
-        Group vinyl = new Group();
-        vinyl.getChildren().add(new Circle(48, 56, 38, Color.web("#111113")));
-        for (int radius = 34; radius >= 22; radius -= 4) {
-            Circle groove = new Circle(48, 56, radius, Color.TRANSPARENT);
-            groove.setStroke(Color.web("#2c2c31"));
-            vinyl.getChildren().add(groove);
-        }
-        vinyl.getChildren().add(new Circle(48, 56, 17, Color.web("#d4a62a")));
-        vinyl.getChildren().add(new Circle(48, 56, 11, Color.web("#b3202a")));
-        vinyl.getChildren().add(new Circle(48, 56, 3, Color.web("#0b0b0d")));
-        Circle border = new Circle(48, 56, 38, Color.TRANSPARENT);
-        border.setStroke(Color.web("#d4a62a"));
-        border.setStrokeWidth(2);
-        vinyl.getChildren().add(border);
+        // CUADRO NARANJA REDONDEADO
+        Rectangle tile = new Rectangle(0, 0, 60, 60);
+        tile.setArcWidth(18);
+        tile.setArcHeight(18);
+        tile.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.web("#FF8A1F")), new Stop(1, Color.web("#FB7701"))));
 
-        RotateTransition spin = new RotateTransition(Duration.seconds(5), vinyl);
+        // ASA Y CUERPO DE LA BOLSA
+        Arc handle = new Arc(30, 22, 8, 9, 0, 180);
+        handle.setType(ArcType.OPEN);
+        handle.setFill(Color.TRANSPARENT);
+        handle.setStroke(Color.WHITE);
+        handle.setStrokeWidth(3);
+        Rectangle bag = new Rectangle(14, 22, 32, 28);
+        bag.setArcWidth(8);
+        bag.setArcHeight(8);
+        bag.setFill(Color.WHITE);
+
+        // DISCO QUE GIRA DENTRO DE LA BOLSA
+        Group disc = new Group();
+        disc.getChildren().add(new Circle(30, 36, 9, Color.web("#FB7701")));
+        disc.getChildren().add(new Circle(30, 36, 5.5, Color.web("#FFD2A8")));
+        disc.getChildren().add(new Circle(30, 36, 2, Color.WHITE));
+        Circle shine = new Circle(30, 36, 9, Color.TRANSPARENT);
+        shine.setStroke(Color.web("#E65F00"));
+        disc.getChildren().add(shine);
+        Rectangle mark = new Rectangle(35, 35, 4, 2);
+        mark.setFill(Color.WHITE);
+        disc.getChildren().add(mark);
+        RotateTransition spin = new RotateTransition(Duration.seconds(4), disc);
         spin.setByAngle(360);
         spin.setCycleCount(Animation.INDEFINITE);
         spin.setInterpolator(Interpolator.LINEAR);
         spin.play();
 
-        // SOMBRERO VUELTIAO DIBUJADO
-        Group hat = new Group();
-        Rectangle crown = new Rectangle(30, 6, 36, 22);
-        crown.setArcWidth(16);
-        crown.setArcHeight(16);
-        crown.setFill(Color.web("#efe3c2"));
-        crown.setStroke(Color.web("#0b0b0d"));
-        Ellipse brim = new Ellipse(48, 28, 40, 8);
-        brim.setFill(Color.web("#efe3c2"));
-        brim.setStroke(Color.web("#0b0b0d"));
-        hat.getChildren().addAll(brim, crown);
-        for (int x = 36; x <= 60; x += 6) {
-            Line stripe = new Line(x, 10, x, 26);
-            stripe.setStroke(Color.web("#0b0b0d"));
-            stripe.setStrokeWidth(2);
-            hat.getChildren().add(stripe);
-        }
-        Line band = new Line(31, 22, 65, 22);
-        band.setStroke(Color.web("#b3202a"));
-        band.setStrokeWidth(3);
-        hat.getChildren().add(band);
-
-        getChildren().addAll(vinyl, hat);
+        getChildren().addAll(tile, handle, bag, disc);
     }
 }
