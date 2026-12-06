@@ -275,7 +275,7 @@ public class TicketRepository {
     }
 
     // CONVERTIR UN RECIBO EN LINEA
-    private String buildLine(Ticket ticket) {
+    public static String buildLine(Ticket ticket) {
         String exit = EMPTY;
         String kwh = EMPTY;
         String amount = EMPTY;
