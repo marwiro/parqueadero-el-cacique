@@ -6,19 +6,24 @@ import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 import utils.Money;
@@ -32,8 +37,7 @@ import java.util.Map;
 
 public class DashboardView extends ScrollPane {
 
-    // TEXTOS FIJOS
-    private static final String[] WEEKDAYS = {"Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"};
+    // FORMATO DE NUMEROS Y MESES
     private static final Locale LOCALE = Locale.forLanguageTag("es-CO");
 
     // TARJETAS DE NUMEROS
@@ -41,13 +45,15 @@ public class DashboardView extends ScrollPane {
     private final Label monthValue = new Label();
     private final Label todayValue = new Label();
     private final Label countValue = new Label();
-    private final Label averageValue = new Label();
 
-    // GRAFICAS Y AVISOS
-    private final BarChart<String, Number> monthChart = barChart("Ganancias por mes", "Mes");
+    // GRAFICA DE MESES EN TRES FORMAS
+    private final BarChart<String, Number> barChart = new BarChart<>(new CategoryAxis(), moneyAxis());
+    private final LineChart<String, Number> lineChart = new LineChart<>(new CategoryAxis(), moneyAxis());
+    private final AreaChart<String, Number> areaChart = new AreaChart<>(new CategoryAxis(), moneyAxis());
+    private final StackPane monthHolder = new StackPane(barChart, lineChart, areaChart);
+
+    // OTRAS PIEZAS
     private final PieChart typeChart = new PieChart();
-    private final BarChart<String, Number> hourChart = barChart("¿A qué hora llegan los vehículos?", "Hora del día (24 h)");
-    private final BarChart<String, Number> weekdayChart = barChart("Ganancias por día de la semana", "Día");
     private final Label notice = new Label();
     private final Button demoButton = new Button();
 
@@ -66,31 +72,40 @@ public class DashboardView extends ScrollPane {
         HBox top = new HBox(12, titles, spacer, demoButton);
         top.setAlignment(Pos.CENTER_LEFT);
 
-        // NUMEROS PRINCIPALES
+        // CUATRO NUMEROS PRINCIPALES
         HBox stats = new HBox(12,
                 statCard(totalValue, "Total ganado"),
                 statCard(monthValue, "Ganado este mes"),
                 statCard(todayValue, "Ganado hoy"),
-                statCard(countValue, "Recibos cobrados"),
-                statCard(averageValue, "Promedio por recibo"));
+                statCard(countValue, "Recibos cobrados"));
 
-        // CUATRO GRAFICAS SIMPLES
-        typeChart.setTitle("Ganancias por tipo de vehículo");
+        // GRAFICA DE MESES CON SELECTOR DE TIPO
+        for (XYChart<String, Number> chart : List.of(barChart, lineChart, areaChart)) {
+            chart.setLegendVisible(false);
+            chart.setAnimated(false);
+        }
+        lineChart.setCreateSymbols(true);
+        areaChart.setCreateSymbols(false);
+        barChart.setCategoryGap(8);
+        showOnly(barChart);
+        VBox monthCard = chartCard(new VBox(8, chartHeader(), monthHolder));
+
+        // TORTA POR TIPO DE VEHICULO
+        typeChart.setTitle("Por tipo de vehículo");
         typeChart.setLegendSide(javafx.geometry.Side.BOTTOM);
         typeChart.setLabelsVisible(false);
         typeChart.setAnimated(false);
+        VBox typeCard = chartCard(typeChart);
+
         GridPane charts = new GridPane();
         charts.setHgap(12);
-        charts.setVgap(12);
-        for (int i = 0; i < 2; i++) {
-            ColumnConstraints column = new ColumnConstraints();
-            column.setPercentWidth(50);
-            charts.getColumnConstraints().add(column);
-        }
-        charts.add(chartCard(monthChart), 0, 0);
-        charts.add(chartCard(typeChart), 1, 0);
-        charts.add(chartCard(hourChart), 0, 1);
-        charts.add(chartCard(weekdayChart), 1, 1);
+        ColumnConstraints wide = new ColumnConstraints();
+        wide.setPercentWidth(62);
+        ColumnConstraints narrow = new ColumnConstraints();
+        narrow.setPercentWidth(38);
+        charts.getColumnConstraints().addAll(wide, narrow);
+        charts.add(monthCard, 0, 0);
+        charts.add(typeCard, 1, 0);
 
         VBox content = new VBox(12, top, stats, charts);
         content.setPadding(new Insets(14));
@@ -105,7 +120,6 @@ public class DashboardView extends ScrollPane {
         monthValue.setText(Money.format(summary.monthEarned()));
         todayValue.setText(Money.format(summary.todayEarned()));
         countValue.setText(String.format(LOCALE, "%,d", summary.ticketCount()));
-        averageValue.setText(Money.format(summary.averageTicket()));
 
         // AVISO SEGUN EL MODO
         if (demoMode) {
@@ -117,13 +131,15 @@ public class DashboardView extends ScrollPane {
         }
         demoButton.setText(demoMode ? "Volver a mis datos reales" : "Ver ejemplo de 10 meses");
 
-        // GANANCIAS POR MES
-        XYChart.Series<String, Number> months = new XYChart.Series<>();
+        // MISMOS MESES EN LAS TRES GRAFICAS
         DateTimeFormatter monthFormat = DateTimeFormatter.ofPattern("MMM yy", LOCALE);
-        for (Map.Entry<YearMonth, Long> entry : summary.earnedByMonth().entrySet()) {
-            months.getData().add(new XYChart.Data<>(entry.getKey().format(monthFormat), entry.getValue()));
+        for (XYChart<String, Number> chart : List.of(barChart, lineChart, areaChart)) {
+            XYChart.Series<String, Number> months = new XYChart.Series<>();
+            for (Map.Entry<YearMonth, Long> entry : summary.earnedByMonth().entrySet()) {
+                months.getData().add(new XYChart.Data<>(entry.getKey().format(monthFormat), entry.getValue()));
+            }
+            chart.getData().setAll(List.of(months));
         }
-        monthChart.getData().setAll(List.of(months));
 
         // GANANCIAS POR TIPO
         List<PieChart.Data> slices = new ArrayList<>();
@@ -134,31 +150,57 @@ public class DashboardView extends ScrollPane {
             }
         }
         typeChart.setData(FXCollections.observableArrayList(slices));
-
-        // LLEGADAS POR HORA
-        XYChart.Series<String, Number> hours = new XYChart.Series<>();
-        for (int hour = 0; hour < 24; hour++) {
-            hours.getData().add(new XYChart.Data<>(String.format("%02d", hour), summary.entriesByHour()[hour]));
-        }
-        hourChart.getData().setAll(List.of(hours));
-
-        // GANANCIAS POR DIA DE LA SEMANA
-        XYChart.Series<String, Number> weekdays = new XYChart.Series<>();
-        for (int day = 0; day < 7; day++) {
-            weekdays.getData().add(new XYChart.Data<>(WEEKDAYS[day], summary.earnedByWeekday()[day]));
-        }
-        weekdayChart.getData().setAll(List.of(weekdays));
     }
 
-    // CREAR GRAFICA DE BARRAS SIMPLE
-    private BarChart<String, Number> barChart(String title, String xTitle) {
-        CategoryAxis xAxis = new CategoryAxis();
-        xAxis.setLabel(xTitle);
-        NumberAxis yAxis = new NumberAxis();
-        yAxis.setTickLabelFormatter(new StringConverter<>() {
+    // TITULO Y BOTONES PARA CAMBIAR EL TIPO DE GRAFICA
+    private HBox chartHeader() {
+        Label title = new Label("Ganancias por mes");
+        title.getStyleClass().add("chart-heading");
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        ToggleGroup group = new ToggleGroup();
+        HBox segments = new HBox(0);
+        segments.setAlignment(Pos.CENTER);
+        String[] names = {"Barras", "Línea", "Área"};
+        List<XYChart<String, Number>> charts = List.of(barChart, lineChart, areaChart);
+        for (int i = 0; i < names.length; i++) {
+            ToggleButton button = new ToggleButton(names[i]);
+            button.setToggleGroup(group);
+            button.getStyleClass().add("segment");
+            XYChart<String, Number> chart = charts.get(i);
+            button.setOnAction(event -> showOnly(chart));
+            if (i == 0) {
+                button.setSelected(true);
+            }
+            segments.getChildren().add(button);
+        }
+
+        // SIEMPRE HAY UNA OPCION ELEGIDA
+        group.selectedToggleProperty().addListener((observable, oldToggle, newToggle) -> {
+            if (newToggle == null && oldToggle != null) {
+                oldToggle.setSelected(true);
+            }
+        });
+        HBox header = new HBox(10, title, spacer, segments);
+        header.setAlignment(Pos.CENTER_LEFT);
+        return header;
+    }
+
+    // MOSTRAR SOLO UNA GRAFICA
+    private void showOnly(Node chart) {
+        for (Node node : monthHolder.getChildren()) {
+            node.setVisible(node == chart);
+            node.setManaged(node == chart);
+        }
+    }
+
+    // EJE DE DINERO CORTO
+    private static NumberAxis moneyAxis() {
+        NumberAxis axis = new NumberAxis();
+        axis.setTickLabelFormatter(new StringConverter<>() {
             @Override
             public String toString(Number value) {
-                return shortMoneyOrCount(value.doubleValue());
+                return shortMoney(value.doubleValue());
             }
 
             @Override
@@ -166,16 +208,11 @@ public class DashboardView extends ScrollPane {
                 return 0;
             }
         });
-        BarChart<String, Number> chart = new BarChart<>(xAxis, yAxis);
-        chart.setTitle(title);
-        chart.setLegendVisible(false);
-        chart.setAnimated(false);
-        chart.setCategoryGap(6);
-        return chart;
+        return axis;
     }
 
     // DINERO CORTO: $1,2 M O $350 mil
-    private String shortMoney(double value) {
+    private static String shortMoney(double value) {
         if (value >= 1_000_000) {
             return String.format(LOCALE, "$%.1f M", value / 1_000_000);
         }
@@ -185,17 +222,12 @@ public class DashboardView extends ScrollPane {
         return "$" + (long) value;
     }
 
-    // EJE: CONTEOS CHICOS SIN SIGNO DE PESOS
-    private String shortMoneyOrCount(double value) {
-        return value < 1_000 ? String.valueOf((long) value) : shortMoney(value);
-    }
-
     // TARJETA BLANCA PARA UNA GRAFICA
-    private VBox chartCard(Node chart) {
-        VBox box = new VBox(chart);
+    private VBox chartCard(Node content) {
+        VBox box = new VBox(content);
         box.getStyleClass().add("card");
-        box.setPadding(new Insets(8));
-        box.setMinHeight(300);
+        box.setPadding(new Insets(12));
+        box.setMinHeight(380);
         return box;
     }
 

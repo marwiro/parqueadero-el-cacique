@@ -528,3 +528,61 @@
     -fx-padding: 1 6 1 6;
     -fx-background-radius: 8;
 }
+
+.chart-heading {
+    -fx-text-fill: #222222;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+
+.segment {
+    -fx-background-color: white;
+    -fx-text-fill: #666666;
+    -fx-font-weight: bold;
+    -fx-border-color: #D9D9D9;
+    -fx-padding: 5 14 5 14;
+    -fx-cursor: hand;
+}
+
+.segment:first-child {
+    -fx-background-radius: 16 0 0 16;
+    -fx-border-radius: 16 0 0 16;
+}
+
+.segment:last-child {
+    -fx-background-radius: 0 16 16 0;
+    -fx-border-radius: 0 16 16 0;
+}
+
+.segment:selected {
+    -fx-background-color: #FB7701;
+    -fx-text-fill: white;
+    -fx-border-color: #FB7701;
+}
+
+.default-color0.chart-series-line {
+    -fx-stroke: #FB7701;
+    -fx-stroke-width: 3;
+}
+
+.default-color0.chart-line-symbol {
+    -fx-background-color: #FB7701, white;
+}
+
+.default-color0.chart-series-area-line {
+    -fx-stroke: #FB7701;
+    -fx-stroke-width: 2;
+}
+
+.default-color0.chart-series-area-fill {
+    -fx-fill: rgba(251,119,1,0.25);
+}
+
+.chart-legend-item {
+    -fx-text-fill: #444444;
+    -fx-font-size: 12px;
+}
+
+.chart-legend-item .label {
+    -fx-text-fill: #444444;
+}
