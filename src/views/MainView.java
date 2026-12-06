@@ -59,6 +59,13 @@ public class MainView extends BorderPane {
         void run() throws Exception;
     }
 
+    // MENSAJES ROTATIVOS DE LA BARRA NEGRA
+    private static final String[] ANNOUNCEMENTS = {
+            "🚚 ENVÍO GRATIS: los primeros 10 minutos no se cobran",
+            "↩ DEVOLUCIÓN GRATIS: anule un registro y no pague nada",
+            "⚡ 50% DE DESCUENTO en el parqueo para eléctricos",
+            "🔒 PAGO ÚNICO Y SEGURO al momento de salir"};
+
     // TEXTO GUIA DE LA CUENTA
     private static final String BILL_HINT = "Toque un puesto AGOTADO del mapa o una fila de la tabla.\nLa cuenta aparece aquí sola.";
 
@@ -74,7 +81,10 @@ public class MainView extends BorderPane {
 
     // CONTROLES DE LA HORA
     private final Label clockLabel = new Label();
-    private final Label countdownLabel = new Label();
+    private final Label announceLabel = new Label();
+    private final Label hoursBox = new Label("00");
+    private final Label minutesBox = new Label("00");
+    private final Label secondsBox = new Label("00");
     private final TextField searchField = new TextField();
     private final Label cartCount = new Label("0");
     private final CheckBox useComputerTime = new CheckBox("Hora del computador");
@@ -117,7 +127,7 @@ public class MainView extends BorderPane {
         BorderPane operations = new BorderPane();
         operations.setLeft(buildSidebar());
         operations.setCenter(buildCenter());
-        TabPane tabs = new TabPane(new Tab("Parqueadero", operations), new Tab("Resumen de ganancias", dashboard));
+        TabPane tabs = new TabPane(new Tab("🚗  Parqueadero", operations), new Tab("📊  Resumen de ganancias", dashboard));
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         setCenter(tabs);
         setBottom(buildStatusBar());
@@ -128,31 +138,46 @@ public class MainView extends BorderPane {
         showStartupWarning();
     }
 
-    // ENCABEZADO CON LOGO, RELOJ Y CIERRE
+    // ENCABEZADO: BARRA NEGRA, MARCA, BUSCADOR Y CARRITO
     private VBox buildHeader() {
-        // FRANJA DE OFERTAS CON CUENTA REGRESIVA
-        Label promo = new Label("★ ENVÍO GRATIS · Primeros 10 minutos GRATIS · 50% menos para eléctricos ★");
-        promo.getStyleClass().add("promo-text");
-        countdownLabel.getStyleClass().add("countdown");
-        HBox promoStrip = new HBox(16, promo, countdownLabel);
-        promoStrip.setAlignment(Pos.CENTER);
-        promoStrip.getStyleClass().add("promo-strip");
+        // BARRA NEGRA CON MENSAJES Y CUENTA REGRESIVA
+        announceLabel.getStyleClass().add("announce-text");
+        announceLabel.setText(ANNOUNCEMENTS[0]);
+        Label offer = new Label("Oferta del día termina en");
+        offer.getStyleClass().add("announce-text");
+        for (Label box : new Label[]{hoursBox, minutesBox, secondsBox}) {
+            box.getStyleClass().add("countdown-box");
+        }
+        Label colonOne = new Label(":");
+        Label colonTwo = new Label(":");
+        colonOne.getStyleClass().add("announce-text");
+        colonTwo.getStyleClass().add("announce-text");
+        Region barSpacer = new Region();
+        HBox.setHgrow(barSpacer, Priority.ALWAYS);
+        HBox announceBar = new HBox(8, announceLabel, barSpacer, offer, hoursBox, colonOne, minutesBox, colonTwo, secondsBox);
+        announceBar.setAlignment(Pos.CENTER_LEFT);
+        announceBar.setPadding(new Insets(5, 24, 5, 24));
+        announceBar.getStyleClass().add("announce-bar");
 
-        // TITULO Y CALIFICACION DE LA TIENDA
-        Label title = new Label("Parqueadero del Cacique de Temu");
-        title.getStyleClass().add("title");
-        Label subtitle = new Label("★★★★★ 4,9 · Valledupar · Parqueo barato, bonito y sin vueltas");
+        // MARCA: TEMU GRANDE, EL RESTO PEQUEÑO
+        Label brand = new Label("Temu");
+        brand.getStyleClass().add("wordmark");
+        Label product = new Label("Parqueadero");
+        product.getStyleClass().add("title");
+        HBox titleRow = new HBox(8, brand, product);
+        titleRow.setAlignment(Pos.BASELINE_LEFT);
+        Label subtitle = new Label("del Cacique · Valledupar · ★★★★★ 4,9");
         subtitle.getStyleClass().add("subtitle");
         demoBanner.getStyleClass().add("demo-banner");
         demoBanner.setVisible(false);
         demoBanner.setManaged(false);
-        VBox texts = new VBox(2, title, subtitle, demoBanner);
+        VBox texts = new VBox(0, titleRow, subtitle, demoBanner);
         texts.setAlignment(Pos.CENTER_LEFT);
 
-        // BUSCADOR DE PLACA Y CARRITO
-        searchField.setPromptText("Buscar placa en el parqueadero...");
+        // BUSCADOR CON BORDE NARANJA Y CARRITO
+        searchField.setPromptText("Buscar placa en el parqueadero");
         searchField.getStyleClass().add("search-field");
-        searchField.setPrefWidth(230);
+        searchField.setPrefWidth(250);
         searchField.setOnAction(event -> attempt(this::doSearch));
         Button searchButton = new Button("Buscar");
         searchButton.getStyleClass().add("search-button");
@@ -161,9 +186,9 @@ public class MainView extends BorderPane {
         searchBox.setAlignment(Pos.CENTER);
         searchBox.getStyleClass().add("search-box");
         cartCount.getStyleClass().add("cart-badge");
-        Label cartLabel = new Label("Carrito");
-        cartLabel.getStyleClass().add("cart-text");
-        HBox cart = new HBox(6, cartLabel, cartCount);
+        Label cartLabel = new Label("🛒");
+        cartLabel.getStyleClass().add("cart-icon");
+        HBox cart = new HBox(4, cartLabel, cartCount);
         cart.setAlignment(Pos.CENTER);
         Tooltip.install(cart, new Tooltip("Vehículos que están adentro ahora"));
 
@@ -184,25 +209,22 @@ public class MainView extends BorderPane {
         VBox clockBox = new VBox(4, clockLabel, timeRow);
         clockBox.setAlignment(Pos.CENTER_RIGHT);
 
-        Button closingButton = button("Cierre de caja", "white-button");
+        Button closingButton = button("Cierre de caja", "ghost-button");
         closingButton.setOnAction(event -> attempt(this::doClosing));
 
         // NADA SE CORTA EN EL ENCABEZADO
         for (Region fixed : new Region[]{texts, cart, clockBox, closingButton, searchBox}) {
             fixed.setMinWidth(Region.USE_PREF_SIZE);
         }
-        title.setMinWidth(Region.USE_PREF_SIZE);
-        subtitle.setMinWidth(Region.USE_PREF_SIZE);
-        promo.setMinWidth(Region.USE_PREF_SIZE);
-        countdownLabel.setMinWidth(Region.USE_PREF_SIZE);
-        clockLabel.setMinWidth(Region.USE_PREF_SIZE);
-        cartLabel.setMinWidth(Region.USE_PREF_SIZE);
+        for (Label fixed : new Label[]{brand, product, subtitle, clockLabel, announceLabel, offer, hoursBox, minutesBox, secondsBox}) {
+            fixed.setMinWidth(Region.USE_PREF_SIZE);
+        }
 
         HBox header = new HBox(14, new Logo(), texts, spacer, searchBox, cart, spacerTwo, clockBox, closingButton);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(10, 24, 10, 24));
         header.getStyleClass().add("header");
-        return new VBox(promoStrip, header);
+        return new VBox(announceBar, header);
     }
 
     // COLUMNA IZQUIERDA: ENTRADA Y SALIDA
@@ -304,7 +326,12 @@ public class MainView extends BorderPane {
     // BARRA DE ESTADO
     private HBox buildStatusBar() {
         statusLabel.getStyleClass().add("status-text");
-        HBox bar = new HBox(statusLabel);
+        Label trust = new Label("🔒 Pago seguro     ↩ Devolución gratis     🚚 10 min gratis");
+        trust.getStyleClass().add("trust-text");
+        Region barSpacer = new Region();
+        HBox.setHgrow(barSpacer, Priority.ALWAYS);
+        HBox bar = new HBox(12, statusLabel, barSpacer, trust);
+        bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(8, 24, 8, 24));
         bar.getStyleClass().add("status-bar");
         return bar;
@@ -352,8 +379,14 @@ public class MainView extends BorderPane {
 
             // OFERTA DEL DIA TERMINA A MEDIANOCHE
             java.time.Duration left = java.time.Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay());
-            countdownLabel.setText(String.format("Oferta del día termina en %02d:%02d:%02d",
-                    left.toHours(), left.toMinutesPart(), left.toSecondsPart()));
+            hoursBox.setText(String.format("%02d", left.toHours()));
+            minutesBox.setText(String.format("%02d", left.toMinutesPart()));
+            secondsBox.setText(String.format("%02d", left.toSecondsPart()));
+
+            // CAMBIAR EL MENSAJE CADA 4 SEGUNDOS
+            if (seconds[0] % 4 == 0) {
+                announceLabel.setText(ANNOUNCEMENTS[(seconds[0] / 4) % ANNOUNCEMENTS.length]);
+            }
 
             // CUENTA VIVA CADA 10 SEGUNDOS
             seconds[0]++;

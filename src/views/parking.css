@@ -1,37 +1,24 @@
 .root-pane {
     -fx-background-color: #F5F5F5;
-    -fx-font-family: "Segoe UI";
+    -fx-font-family: "Segoe UI", "Segoe UI Emoji";
     -fx-font-size: 13px;
 }
 
-.promo-strip {
-    -fx-background-color: linear-gradient(to right, #FA3E3E, #FB7701 60%, #FA3E3E);
-    -fx-padding: 6 12 6 12;
-}
 
-.promo-text {
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-font-size: 12px;
-}
 
 .header {
-    -fx-background-color: linear-gradient(to bottom, #FF8A1F, #FB7701);
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #EEEEEE transparent;
 }
 
-.countdown {
-    -fx-background-color: #222222;
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-font-size: 11px;
-    -fx-padding: 2 10 2 10;
-    -fx-background-radius: 10;
-}
 
 .search-box {
     -fx-background-color: white;
+    -fx-border-color: #FB7701;
+    -fx-border-width: 2;
+    -fx-border-radius: 22;
     -fx-background-radius: 22;
-    -fx-padding: 3;
+    -fx-padding: 2;
 }
 
 .search-field, .search-field:focused {
@@ -42,54 +29,38 @@
 }
 
 .search-button {
-    -fx-background-color: #222222;
+    -fx-background-color: #FB7701;
     -fx-text-fill: white;
     -fx-font-weight: bold;
     -fx-background-radius: 18;
-    -fx-padding: 6 16 6 16;
+    -fx-padding: 6 18 6 18;
     -fx-cursor: hand;
 }
 
 .search-button:hover {
-    -fx-background-color: #000000;
+    -fx-background-color: #E65F00;
 }
 
-.cart-text {
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-font-size: 14px;
-}
 
 .cart-badge {
-    -fx-background-color: white;
-    -fx-text-fill: #FA3E3E;
+    -fx-background-color: #E02020;
+    -fx-text-fill: white;
     -fx-font-weight: bold;
-    -fx-padding: 1 8 1 8;
-    -fx-background-radius: 12;
+    -fx-padding: 1 7 1 7;
+    -fx-background-radius: 10;
 }
 
-.white-button {
-    -fx-background-color: white;
-    -fx-text-fill: #FB7701;
-    -fx-font-weight: bold;
-    -fx-background-radius: 22;
-    -fx-padding: 8 16 8 16;
-    -fx-cursor: hand;
-}
 
-.white-button:hover {
-    -fx-background-color: #FFF4EA;
-}
 
 .title {
-    -fx-text-fill: white;
-    -fx-font-size: 20px;
+    -fx-text-fill: #111111;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
 .subtitle {
-    -fx-text-fill: #FFE8D2;
-    -fx-font-size: 12px;
+    -fx-text-fill: #888888;
+    -fx-font-size: 10px;
 }
 
 .demo-banner {
@@ -102,7 +73,7 @@
 }
 
 .clock {
-    -fx-text-fill: white;
+    -fx-text-fill: #111111;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
@@ -449,22 +420,9 @@
     -fx-background-radius: 18;
 }
 
-.header .check-box {
-    -fx-text-fill: white;
-}
 
-.header .check-box .box {
-    -fx-border-color: white;
-    -fx-background-color: transparent;
-}
 
-.header .check-box:selected .box {
-    -fx-background-color: white;
-}
 
-.header .check-box:selected .mark {
-    -fx-background-color: #FB7701;
-}
 
 .slot-card {
     -fx-background-color: white;
@@ -585,4 +543,57 @@
 
 .chart-legend-item .label {
     -fx-text-fill: #444444;
+}
+
+.wordmark {
+    -fx-font-family: "Arial Rounded MT Bold";
+    -fx-text-fill: #FB7701;
+    -fx-font-size: 30px;
+}
+
+.announce-bar {
+    -fx-background-color: #111111;
+}
+
+.announce-text {
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.countdown-box {
+    -fx-background-color: #E02020;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-padding: 1 6 1 6;
+    -fx-background-radius: 4;
+}
+
+.cart-icon {
+    -fx-font-family: "Segoe UI Emoji";
+    -fx-font-size: 20px;
+}
+
+.trust-text {
+    -fx-text-fill: #666666;
+    -fx-font-size: 11px;
+}
+
+.badge-gold {
+    -fx-background-color: #FFF3CD;
+    -fx-text-fill: #663C00;
+    -fx-font-weight: bold;
+    -fx-font-size: 9px;
+    -fx-padding: 1 6 1 6;
+    -fx-background-radius: 4;
+}
+
+.badge-discount {
+    -fx-background-color: #FFF0E6;
+    -fx-text-fill: #FB7701;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-padding: 1 5 1 5;
+    -fx-background-radius: 4;
 }
